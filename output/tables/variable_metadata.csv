@@ -1,0 +1,220 @@
+Variable,Categoria,Segmento,Tipo_Servicio
+DAY_MCAR_TR,Días Paciente,Medicare,Mixto
+DAY_MCAR_MC,Días Paciente,Medicare,Mixto
+DAY_MCAL_TR,Días Paciente,Medicaid,Mixto
+DAY_MCAL_MC,Días Paciente,Medicaid,Mixto
+DAY_CNTY,Días Paciente,County/Indigent,Mixto
+DAY_THRD_TR,Días Paciente,Seguros Privados,Mixto
+DAY_THRD_MC,Días Paciente,Seguros Privados,Mixto
+DAY_OTH_IND,Días Paciente,Otros,Mixto
+DAY_OTH,Días Paciente,Otros,Mixto
+DAY_TOT,Días Paciente,General,Mixto
+DIS_MCAR_TR,Altas (Discharges),Medicare,Mixto
+DIS_MCAR_MC,Altas (Discharges),Medicare,Mixto
+DIS_MCAL_TR,Altas (Discharges),Medicaid,Mixto
+DIS_MCAL_MC,Altas (Discharges),Medicaid,Mixto
+DIS_CNTY,Altas (Discharges),County/Indigent,Mixto
+DIS_THRD_TR,Altas (Discharges),Seguros Privados,Mixto
+DIS_THRD_MC,Altas (Discharges),Seguros Privados,Mixto
+DIS_OTH_IND,Altas (Discharges),Otros,Mixto
+DIS_OTH,Altas (Discharges),Otros,Mixto
+DIS_TOT,Altas (Discharges),General,Mixto
+BED_ACUTE,Camas,General,Mixto
+BED_PSYCH,Camas,General,Mixto
+BED_CHEM,Camas,General,Mixto
+BED_REHAB,Camas,General,Mixto
+BED_LTC,Camas,General,Mixto
+BED_RESDNT,Camas,General,Mixto
+DAY_ACUTE,Días Paciente,General,Mixto
+DAY_PSYCH,Días Paciente,General,Mixto
+DAY_CHEM,Días Paciente,General,Mixto
+DAY_REHAB,Días Paciente,General,Mixto
+DAY_LTC,Días Paciente,General,Mixto
+DAY_RESDNT,Días Paciente,General,Mixto
+DIS_ACUTE,Altas (Discharges),General,Mixto
+DIS_PSYCH,Altas (Discharges),General,Mixto
+DIS_CHEM,Altas (Discharges),General,Mixto
+DIS_REHAB,Altas (Discharges),General,Mixto
+DIS_LTC,Altas (Discharges),General,Mixto
+DIS_RESDNT,Altas (Discharges),General,Mixto
+OCC_LIC,Ocupación,General,Mixto
+OCC_AVL,Ocupación,General,Mixto
+ALOS_ALL,Otros,General,Mixto
+ALOS_EXLTC,Otros,General,Mixto
+BAS_NURSRY,Otros,General,Mixto
+DAY_NURSRY,Días Paciente,General,Mixto
+DIS_NURSRY,Altas (Discharges),General,Mixto
+VIS_MCAR_TR,Visitas,Medicare,Mixto
+VIS_MCAR_MC,Visitas,Medicare,Mixto
+VIS_MCAL_TR,Visitas,Medicaid,Mixto
+VIS_MCAL_MC,Visitas,Medicaid,Mixto
+VIS_CNTY,Visitas,County/Indigent,Mixto
+VIS_THRD_TR,Visitas,Seguros Privados,Mixto
+VIS_THRD_MC,Visitas,Seguros Privados,Mixto
+VIS_OTH_IND,Visitas,Otros,Mixto
+VIS_OTH,Visitas,Otros,Mixto
+VIS_TOT,Visitas,General,Mixto
+VIS_ER,Visitas,General,Mixto
+VIS_CLIN,Visitas,General,Mixto
+VIS_HOME,Visitas,General,Mixto
+VIS_REF_OP,Visitas,General,Mixto
+DAYS_PIPS,Otros,General,Mixto
+OP_ROOM,Otros,General,Mixto
+OP_MIN_IP,Otros,General,Mixto
+OP_MIN_OP,Otros,General,Mixto
+SURG_IP,Otros,General,Mixto
+SURG_OP,Otros,General,Mixto
+NAT_BIRTHS,Otros,General,Mixto
+C_SECTIONS,Otros,General,Mixto
+GR_PT_REV,Ingresos Brutos,General,Mixto
+DED_FR_REV,Otros,General,Mixto
+TOT_CAP_REV,Otros,General,Mixto
+NET_PT_REV,Otros,General,Mixto
+OTH_OP_REV,Otros,Otros,Outpatient
+TOT_OP_EXP,Otros,General,Outpatient
+NET_FRM_OP,Otros,General,Mixto
+NONOP_REV,Otros,General,Mixto
+NONOP_EXP,Otros,General,Mixto
+INC_TAX,Otros,General,Mixto
+EXT_ITEM,Otros,General,Mixto
+NET_INCOME,Otros,General,Mixto
+GR_REV_DLY,Ingresos Brutos,General,Mixto
+GR_REV_AMB,Ingresos Brutos,General,Mixto
+GR_REV_ANC,Ingresos Brutos,General,Mixto
+GR_IP_MCAR_TR,Ingresos Brutos,Medicare,Inpatient
+GR_IP_MCAR_MC,Ingresos Brutos,Medicare,Inpatient
+GR_IP_MCAL_TR,Ingresos Brutos,Medicaid,Inpatient
+GR_IP_MCAL_MC,Ingresos Brutos,Medicaid,Inpatient
+GR_IP_CNTY,Ingresos Brutos,County/Indigent,Inpatient
+GR_IP_THRD_TR,Ingresos Brutos,Seguros Privados,Inpatient
+GR_IP_THRD_MC,Ingresos Brutos,Seguros Privados,Inpatient
+GR_IP_OTH_IND,Ingresos Brutos,Otros,Inpatient
+GR_IP_OTH,Ingresos Brutos,Otros,Inpatient
+GR_IP_TOT,Ingresos Brutos,General,Inpatient
+GR_OP_MCAR_TR,Ingresos Brutos,Medicare,Outpatient
+GR_OP_MCAR_MC,Ingresos Brutos,Medicare,Outpatient
+GR_OP_MCAL_TR,Ingresos Brutos,Medicaid,Outpatient
+GR_OP_MCAL_MC,Ingresos Brutos,Medicaid,Outpatient
+GR_OP_CNTY,Ingresos Brutos,County/Indigent,Outpatient
+GR_OP_THRD_TR,Ingresos Brutos,Seguros Privados,Outpatient
+GR_OP_THRD_MC,Ingresos Brutos,Seguros Privados,Outpatient
+GR_OP_OTH_IND,Ingresos Brutos,Otros,Outpatient
+GR_OP_OTH,Ingresos Brutos,Otros,Outpatient
+GR_OP_TOT,Ingresos Brutos,General,Outpatient
+C_ADJ_MCAR_TR,Ajustes Contractuales,Medicare,Mixto
+C_ADJ_MCAR_MC,Ajustes Contractuales,Medicare,Mixto
+C_ADJ_MCAL_TR,Ajustes Contractuales,Medicaid,Mixto
+C_ADJ_MCAL_MC,Ajustes Contractuales,Medicaid,Mixto
+DISP_855,Otros,General,Mixto
+C_ADJ_CNTY,Ajustes Contractuales,County/Indigent,Mixto
+C_ADJ_THRD_TR,Ajustes Contractuales,Seguros Privados,Mixto
+C_ADJ_THRD_MC,Ajustes Contractuales,Seguros Privados,Mixto
+BAD_DEBT,Otros,General,Mixto
+CHAR_HB,Otros,General,Mixto
+CHAR_OTH,Otros,Otros,Mixto
+SUB_INDGNT,Otros,General,Mixto
+DED_OTH,Otros,Otros,Mixto
+CAP_REV_MCAR,Otros,Medicare,Mixto
+CAP_REV_MCAL,Otros,Medicaid,Mixto
+CAP_REV_CNTY,Otros,County/Indigent,Mixto
+CAP_REV_THRD,Otros,Seguros Privados,Mixto
+NETRV_MCAR_TR,Ingresos Netos,Medicare,Mixto
+NETRV_MCAR_MC,Ingresos Netos,Medicare,Mixto
+NETRV_MCAL_TR,Ingresos Netos,Medicaid,Mixto
+NETRV_MCAL_MC,Ingresos Netos,Medicaid,Mixto
+NETRV_CNTY,Ingresos Netos,County/Indigent,Mixto
+NETRV_THRD_TR,Ingresos Netos,Seguros Privados,Mixto
+NETRV_THRD_MC,Ingresos Netos,Seguros Privados,Mixto
+NETRV_OTH_IND,Ingresos Netos,Otros,Mixto
+NETRV_OTH,Ingresos Netos,Otros,Mixto
+DISP_TRNFR,Otros,General,Mixto
+INTER_TFR,Otros,General,Mixto
+CONTRIBTNS,Otros,General,Mixto
+INC_INVEST,Otros,General,Mixto
+DIST_REV,Otros,General,Mixto
+CNTY_APPRO,Otros,County/Indigent,Mixto
+EXP_DLY,Gastos,General,Mixto
+EXP_AMB,Gastos,General,Mixto
+EXP_ANC,Gastos,General,Mixto
+EXP_PIP,Gastos,General,Mixto
+EXP_POP,Gastos,General,Mixto
+EXP_RES,Gastos,General,Mixto
+EXP_ED,Gastos,General,Mixto
+EXP_GEN,Gastos,General,Mixto
+EXP_FISC,Gastos,General,Mixto
+EXP_ADM,Gastos,General,Mixto
+EXP_UNASSG,Gastos,General,Mixto
+EXP_SAL,Gastos,General,Mixto
+EXP_BEN,Gastos,General,Mixto
+EXP_PHYS,Gastos,General,Mixto
+EXP_OTHPRO,Gastos,Otros,Mixto
+EXP_SUPP,Gastos,General,Mixto
+EXP_PURCH,Gastos,General,Mixto
+EXP_DEPRE,Gastos,General,Mixto
+EXP_LEASES,Gastos,General,Mixto
+EXP_INSUR,Gastos,General,Mixto
+EXP_INTRST,Gastos,General,Mixto
+EXP_OTH,Gastos,Otros,Mixto
+CUR_ASST,Activos,General,Mixto
+ASST_LIMTD,Otros,General,Mixto
+NET_PPE,Otros,General,Mixto
+CONST_PROG,Otros,General,Mixto
+INV_OTH,Otros,Otros,Mixto
+INTAN_ASST,Activos,General,Mixto
+TOT_ASST,Activos,General,Mixto
+CURR_LIAB,Pasivos/Capital,General,Mixto
+DEF_CRED,Otros,General,Mixto
+NET_LTDEBT,Otros,General,Mixto
+EQUITY,Pasivos/Capital,General,Mixto
+LIAB_EQ,Otros,General,Mixto
+CASH,Otros,General,Mixto
+ACCTS_REC,Otros,General,Mixto
+ALLOW_UNCOLL,Otros,General,Mixto
+BLDGS,Otros,General,Mixto
+EQUIPMENT,Otros,General,Mixto
+TOT_PPE,Otros,General,Mixto
+ACC_DEPRE,Otros,General,Mixto
+MORT_PAY,Otros,General,Mixto
+CAP_LEASE,Otros,General,Mixto
+BOND_PAY,Otros,General,Mixto
+TOT_LTDEBT,Otros,General,Mixto
+CUR_MAT,Otros,General,Mixto
+INTER_REC,Otros,General,Mixto
+INTER_PAY,Otros,General,Mixto
+HOSP_FTE,Recursos Humanos,General,Mixto
+NURS_FTE,Recursos Humanos,General,Mixto
+PROD_HRS,Recursos Humanos,General,Mixto
+NON_PRD_HR,Otros,General,Mixto
+PAID_HRS,Recursos Humanos,General,Mixto
+MED_STAFF,Otros,General,Mixto
+STDNT_FTE,Recursos Humanos,General,Mixto
+PRD_HR_MGT,Otros,General,Mixto
+PRD_HR_TCH,Otros,General,Mixto
+PRD_HR_RN,Otros,General,Mixto
+PRD_HR_LVN,Otros,General,Mixto
+PRD_HR_AID,Otros,General,Mixto
+PRD_HR_CLR,Otros,General,Mixto
+PRD_HR_ENV,Otros,General,Mixto
+PRD_HR_OTH,Otros,Otros,Mixto
+CNT_HR_RN,Otros,General,Mixto
+CNT_HR_OTH,Otros,Otros,Mixto
+PRD_HR_DLY,Otros,General,Mixto
+PRD_HR_AMB,Otros,General,Mixto
+PRD_HR_ANC,Otros,General,Mixto
+PRD_HR_ED,Otros,General,Mixto
+PRD_HR_GEN,Otros,General,Mixto
+PRD_HR_FIS,Otros,General,Mixto
+PRD_HR_ADM,Otros,General,Mixto
+PRD_HR_NON,Otros,General,Mixto
+PD_HR_DLY,Otros,General,Mixto
+PD_HR_AMB,Otros,General,Mixto
+PD_HR_ANC,Otros,General,Mixto
+PD_HR_ED,Otros,General,Mixto
+PD_HR_GEN,Otros,General,Mixto
+PD_HR_FIS,Otros,General,Mixto
+PD_HR_ADM,Otros,General,Mixto
+PD_HR_NON,Otros,General,Mixto
+CUR_LIAB,Pasivos/Capital,General,Mixto
+DAY_PIPS,Días Paciente,General,Mixto
+ACCTC_REC,Otros,General,Mixto
+ALLOW_UNCOL,Otros,General,Mixto

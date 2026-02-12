@@ -1,0 +1,64 @@
+TYPE_CARE,SIZE_CATEGORY,YEAR,AVG_ELASTICITY,MEDIAN_ELASTICITY,N_OBSERVATIONS,DEMAND_TYPE,PRICING_OPPORTUNITY
+Children,Grande (150-299),2014,0.0762737546427413,-0.0279941447871759,3,Inelástica (Demanda rígida),Alto potencial de aumentos
+Children,Muy Grande (300+),2014,-0.243754727848664,-0.243754727848664,2,Inelástica (Demanda rígida),Alto potencial de aumentos
+Children,Pequeño (<50 camas),2014,3.63754576226112,3.63754576226112,2,Elástica (Sensible al precio),Alto potencial de aumentos
+Children's,Grande (150-299),2017,-0.238295828005473,-0.238295828005473,2,Inelástica (Demanda rígida),Alto potencial de aumentos
+Children's,Mediano (50-149),2017,-0.254593507970599,-0.254593507970599,1,Inelástica (Demanda rígida),Alto potencial de aumentos
+Children's,Muy Grande (300+),2017,-1.33188867600251,-1.33188867600251,2,Elástica (Sensible al precio),Limitado potencial de aumentos
+Children's,Pequeño (<50 camas),2017,-0.394237058359977,-0.394237058359977,2,Inelástica (Demanda rígida),Alto potencial de aumentos
+Childrens,Grande (150-299),2013,0.348281725600495,0.348281725600495,2,Inelástica (Demanda rígida),Alto potencial de aumentos
+Childrens,Mediano (50-149),2013,-0.472004741045355,-0.472004741045355,1,Inelástica (Demanda rígida),Alto potencial de aumentos
+Childrens,Muy Grande (300+),2013,-2.49380959386022,-2.49380959386022,2,Elástica (Sensible al precio),Limitado potencial de aumentos
+Childrens,Pequeño (<50 camas),2013,-1.09644158181661,-1.09644158181661,2,Elástica (Sensible al precio),Limitado potencial de aumentos
+General,Grande (150-299),2013,-0.389006028230112,-0.329448336523936,68,Inelástica (Demanda rígida),Alto potencial de aumentos
+General,Grande (150-299),2014,-0.0757463212563309,-0.219136109614903,70,Inelástica (Demanda rígida),Alto potencial de aumentos
+General,Grande (150-299),2017,-0.629776475442588,-0.325966235247635,66,Elasticidad moderada,Moderado potencial de aumentos
+General,Mediano (50-149),2013,-0.62600384221865,-0.423287810373987,92,Elasticidad moderada,Moderado potencial de aumentos
+General,Mediano (50-149),2014,-0.379655493845227,-0.248563793164767,85,Inelástica (Demanda rígida),Alto potencial de aumentos
+General,Mediano (50-149),2017,-0.37895440802299,-0.161816235133233,97,Inelástica (Demanda rígida),Alto potencial de aumentos
+General,Muy Grande (300+),2013,-0.20219264742598,-0.224241372851386,25,Inelástica (Demanda rígida),Alto potencial de aumentos
+General,Muy Grande (300+),2014,-0.129496399442204,-0.0251473104440643,20,Inelástica (Demanda rígida),Alto potencial de aumentos
+General,Muy Grande (300+),2017,0.241603906889808,0.0921949250706943,24,Inelástica (Demanda rígida),Alto potencial de aumentos
+General,Pequeño (<50 camas),2012,0.885426065581477,0.885426065581477,1,Elasticidad moderada,Alto potencial de aumentos
+General,Pequeño (<50 camas),2013,-0.303305282700081,-0.444443611883929,50,Inelástica (Demanda rígida),Alto potencial de aumentos
+General,Pequeño (<50 camas),2014,-0.127132750725957,-0.38500225901821,46,Inelástica (Demanda rígida),Alto potencial de aumentos
+General,Pequeño (<50 camas),2017,-0.0169731068266755,-0.347135493761443,38,Inelástica (Demanda rígida),Alto potencial de aumentos
+General Acu,Grande (150-299),2015,-0.0473669101643773,0.0595491244520034,68,Inelástica (Demanda rígida),Alto potencial de aumentos
+General Acu,Grande (150-299),2016,-0.150077068550923,-0.128857112685277,77,Inelástica (Demanda rígida),Alto potencial de aumentos
+General Acu,Mediano (50-149),2015,-0.394014798872124,-0.145216669053915,86,Inelástica (Demanda rígida),Alto potencial de aumentos
+General Acu,Mediano (50-149),2016,-0.0588376690310498,-0.11448330639939,90,Inelástica (Demanda rígida),Alto potencial de aumentos
+General Acu,Muy Grande (300+),2015,0.233780323473394,0.0595909239265358,25,Inelástica (Demanda rígida),Alto potencial de aumentos
+General Acu,Muy Grande (300+),2016,-0.188161639667812,-0.111315071815387,28,Inelástica (Demanda rígida),Alto potencial de aumentos
+General Acu,Pequeño (<50 camas),2015,-0.390873374610275,-0.334490671467115,47,Inelástica (Demanda rígida),Alto potencial de aumentos
+General Acu,Pequeño (<50 camas),2016,-0.360439649435366,-0.440740931724495,51,Inelástica (Demanda rígida),Alto potencial de aumentos
+Psychiatric,Grande (150-299),2013,0.142137564346412,0.142137564346412,2,Inelástica (Demanda rígida),Alto potencial de aumentos
+Psychiatric,Grande (150-299),2014,-0.0514574209786682,-0.0514574209786682,1,Inelástica (Demanda rígida),Alto potencial de aumentos
+Psychiatric,Grande (150-299),2015,-0.890803351304827,-0.890803351304827,2,Elasticidad moderada,Moderado potencial de aumentos
+Psychiatric,Grande (150-299),2016,0.806677962660258,-0.0277228678888589,4,Elasticidad moderada,Alto potencial de aumentos
+Psychiatric,Grande (150-299),2017,0.0196101054684923,0.0196101054684923,2,Inelástica (Demanda rígida),Alto potencial de aumentos
+Psychiatric,Mediano (50-149),2013,-0.830212057644049,-0.246300621995899,12,Elasticidad moderada,Moderado potencial de aumentos
+Psychiatric,Mediano (50-149),2014,-0.198784198789034,-0.043384778659539,11,Inelástica (Demanda rígida),Alto potencial de aumentos
+Psychiatric,Mediano (50-149),2015,-0.00935948917088133,0.037539156995918,14,Inelástica (Demanda rígida),Alto potencial de aumentos
+Psychiatric,Mediano (50-149),2016,0.232821922741887,0.294222659025437,14,Inelástica (Demanda rígida),Alto potencial de aumentos
+Psychiatric,Mediano (50-149),2017,0.998174745601343,-0.0396464504336501,15,Elasticidad moderada,Alto potencial de aumentos
+Psychiatric,Muy Grande (300+),2014,-0.246868748063601,-0.246868748063601,1,Inelástica (Demanda rígida),Alto potencial de aumentos
+Psychiatric,Muy Grande (300+),2015,0.423548759346504,0.423548759346504,1,Inelástica (Demanda rígida),Alto potencial de aumentos
+Psychiatric,Muy Grande (300+),2017,-0.480580312638774,-0.480580312638774,1,Inelástica (Demanda rígida),Alto potencial de aumentos
+Psychiatric,Pequeño (<50 camas),2013,0.211435436910305,-0.130897085053282,22,Inelástica (Demanda rígida),Alto potencial de aumentos
+Psychiatric,Pequeño (<50 camas),2014,-0.895077348703594,-0.168100989454146,22,Elasticidad moderada,Moderado potencial de aumentos
+Psychiatric,Pequeño (<50 camas),2015,-1.11121294464233,-0.43835979919662,21,Elástica (Sensible al precio),Limitado potencial de aumentos
+Psychiatric,Pequeño (<50 camas),2016,0.0535393895071728,-0.0240497729656394,25,Inelástica (Demanda rígida),Alto potencial de aumentos
+Psychiatric,Pequeño (<50 camas),2017,-0.425045752535473,-0.112798337039245,27,Inelástica (Demanda rígida),Alto potencial de aumentos
+Specialty,Mediano (50-149),2013,0.394799812674537,0.0390631594960713,6,Inelástica (Demanda rígida),Alto potencial de aumentos
+Specialty,Mediano (50-149),2014,-0.322675862463153,-1.30977564673756,7,Inelástica (Demanda rígida),Alto potencial de aumentos
+Specialty,Mediano (50-149),2015,-0.13568527695218,0.0962405290681968,12,Inelástica (Demanda rígida),Alto potencial de aumentos
+Specialty,Mediano (50-149),2016,0.426930598550785,0.0123753653572444,12,Inelástica (Demanda rígida),Alto potencial de aumentos
+Specialty,Mediano (50-149),2017,0.0899618967881107,0.08614700360002,11,Inelástica (Demanda rígida),Alto potencial de aumentos
+Specialty,Muy Grande (300+),2015,-0.962231400940833,-0.785579938138394,4,Elasticidad moderada,Moderado potencial de aumentos
+Specialty,Muy Grande (300+),2016,-1.19773629211209,-0.690842756070635,4,Elástica (Sensible al precio),Limitado potencial de aumentos
+Specialty,Muy Grande (300+),2017,-3.28535822836206,-3.28535822836206,2,Elástica (Sensible al precio),Limitado potencial de aumentos
+Specialty,Pequeño (<50 camas),2013,-1.22195975291809,-1.32626457289586,4,Elástica (Sensible al precio),Limitado potencial de aumentos
+Specialty,Pequeño (<50 camas),2014,-0.0269421942961839,-0.105968843816077,5,Inelástica (Demanda rígida),Alto potencial de aumentos
+Specialty,Pequeño (<50 camas),2015,-1.36864223080349,-0.445119958386827,4,Elástica (Sensible al precio),Limitado potencial de aumentos
+Specialty,Pequeño (<50 camas),2016,-0.471777183621787,-0.18334518957383,7,Inelástica (Demanda rígida),Alto potencial de aumentos
+Specialty,Pequeño (<50 camas),2017,0.901752121146986,-0.300521522488091,6,Elasticidad moderada,Alto potencial de aumentos

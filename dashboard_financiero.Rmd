@@ -1,0 +1,875 @@
+---
+title: "Análisis Financiero de Hospitales de California"
+subtitle: "Sistema de Inteligencia de Precios y Rentabilidad"
+author: "Montesdeoca-MD | Analista de Precios"
+date: "`r format(Sys.Date(), '%d de %B de %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    theme: flatly
+    highlight: tango
+    code_folding: hide
+    df_print: paged
+    self_contained: true
+  pdf_document:
+    toc: true
+    number_sections: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo       = TRUE,
+  warning    = FALSE,
+  message    = FALSE,
+  fig.width  = 9,
+  fig.height = 5.5,
+  fig.align  = "center",
+  dpi        = 300
+)
+
+# Carga de entorno y funciones
+source("scripts/01_setup_environment.R")
+source("scripts/07_visualization_functions.R")
+
+# Data principal
+data_features        <- readRDS("output/data_features.rds")
+kpi_consolidated     <- readRDS("output/kpi_consolidated.rds")
+pricing_results      <- readRDS("output/pricing_analysis_results.rds")
+segmentation_results <- readRDS("output/segmentation_results.rds")
+
+LATEST_YEAR <- max(kpi_consolidated$YEAR, na.rm = TRUE)
+
+# Librerías necesarias
+library(tidyverse)
+library(data.table)
+library(plotly)
+library(DT)
+library(knitr)
+library(gt)
+library(gtsummary)
+library(viridis)
+library(stringr)
+library(htmltools)
+```
+
+```{css, echo=FALSE}
+/* Contenedor general para widgets interactivos (plotly, ggplotly, DT) */
+.widget-wrapper {
+  max-width: 900px;  /* limita el ancho visible */
+  margin: 0 auto;    /* centra el contenido */
+}
+
+/* Plotly / htmlwidgets */
+.figure-html, .plotly-html-widget, .html-widget {
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Tablas de DataTables */
+.datatables {
+  max-width: 900px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+```
+
+---
+
+# Resumen Ejecutivo
+
+Este tablero presenta un análisis financiero integral de los hospitales de California, con énfasis en precios, rentabilidad, eficiencia en el ciclo de ingresos y variaciones geográficas. El objetivo es servir como **sistema de inteligencia de precios** para la toma de decisiones estratégicas.
+
+```{r resumen-ejecutivo-kpi, echo=FALSE}
+latest_data     <- kpi_consolidated %>% filter(YEAR == LATEST_YEAR)
+total_hospitals <- length(unique(latest_data$FAC_NO))
+avg_price       <- mean(latest_data$PRICE_PER_DAY_NET, na.rm = TRUE)
+avg_margin      <- mean(latest_data$MARGIN_OPERATING, na.rm = TRUE)
+avg_occupancy   <- mean(latest_data$OCCUPANCY_RATE, na.rm = TRUE)
+
+resumen_metricas <- tibble(
+  Indicador = c(
+    "Hospitales Analizados",
+    "Precio Promedio por Día-Paciente",
+    "Margen Operativo Promedio",
+    "Tasa de Ocupación Promedio"
+  ),
+  Valor = c(
+    formato_num(total_hospitals),
+    formato_usd(avg_price),
+    formato_pct(avg_margin),
+    formato_pct(avg_occupancy)
+  ),
+  Contexto = c(
+    "Total en California",
+    "Ingresos netos / días-paciente",
+    "Después de costos operativos",
+    "Ocupación de camas habilitadas"
+  )
+)
+
+resumen_metricas %>%
+  gt() %>%
+  tab_header(title = "Métricas Clave del Mercado Hospitalario") %>%
+  cols_label(
+    Indicador = "**Indicador**",
+    Valor     = "**Valor**",
+    Contexto  = "**Contexto**"
+  ) %>%
+  cols_align(align = "center", columns = Valor) %>%
+  tab_options(table.width = pct(100))
+```
+
+## Hallazgos Principales
+
+| Dimensión | Hallazgo Clave | Implicación Estratégica |
+|----------|----------------|-------------------------|
+| **Precio (PPI)** | Amplia dispersión en el Price Positioning Index entre hospitales comparables | Existen oportunidades para alinear precios con el valor percibido y el contexto competitivo local |
+| **Revenue Leakage** | La fuga de ingresos representa una fracción sustantiva de los ingresos brutos | Mejoras en el ciclo de ingresos pueden traducirse en ganancias inmediatas sin aumentar precios |
+| **Payor Mix** | Los seguros privados concentran la mayor rentabilidad marginal | Optimizar el mix de pagadores puede ser tan relevante como ajustar tarifas |
+| **Capacidad vs Precio** | Se identifican hospitales con alta ocupación y precios bajos, y viceversa | Es posible reequilibrar la estrategia volumen–precio según el cuadrante de cada hospital |
+| **Geografía** | Diferencias importantes en precios promedio entre condados | La fijación de precios debe considerar el nivel de competencia y el poder de mercado local |
+
+---
+
+# Datos y Metodología
+
+## Fuentes de Datos
+
+- **Hospital Annual Financial Data (HCAI)** – Estados financieros anuales de hospitales de California.
+- **Indicadores Derivados Internos** – Métricas calculadas a partir de los estados financieros y datos de actividad.
+- **Tablas de Resultados** – KPIs pre-calculados (`kpi1_price_positioning.csv`, `kpi2_revenue_leakage.csv`, `kpi3_payor_profitability.csv`, etc.).
+
+## Definición de Indicadores
+
+```{r definicion-kpi, echo=FALSE}
+kpi_def <- tibble(
+  KPI = c(
+    "Price Positioning Index (PPI)",
+    "Revenue Leakage",
+    "Payor Mix Profitability",
+    "Capacity–Pricing Matrix",
+    "Geographic Price Variance"
+  ),
+  Definición = c(
+    "(Precio hospital / Precio benchmark de mercado) × 100",
+    "1 − (Ingresos netos / Ingresos brutos)",
+    "Margen de contribución ponderado por mix de pagadores",
+    "Relación precio promedio vs ocupación de camas",
+    "Índice relativo de precios por región/condado"
+  ),
+  Propósito = c(
+    "Medir posicionamiento competitivo de precios",
+    "Cuantificar eficiencia del ciclo de ingresos",
+    "Identificar combinación óptima de pagadores",
+    "Detectar desalineaciones entre precio y utilización",
+    "Ajustar decisiones de pricing según contexto local"
+  )
+)
+
+kpi_def %>%
+  gt() %>%
+  tab_header(title = "Resumen de Indicadores Clave") %>%
+  cols_label(
+    KPI        = "**Indicador**",
+    Definición = "**Definición Operacional**",
+    Propósito  = "**Objetivo Analítico**"
+  ) %>%
+  tab_options(table.width = pct(100))
+```
+
+---
+
+# Visión General del Mercado
+
+## Distribución de Hospitales por Tipo de Cuidado
+
+```{r hospital-distribution, echo=FALSE}
+dist_data <- latest_data %>%
+  group_by(TYPE_CARE) %>%
+  summarise(N = n(), .groups = "drop") %>%
+  arrange(desc(N))
+
+htmltools::div(
+  class = "widget-wrapper",
+  plot_ly(
+    dist_data,
+    labels = ~TYPE_CARE,
+    values = ~N,
+    type   = "pie",
+    marker = list(colors = viridis::viridis(nrow(dist_data))),
+    textposition = "inside",
+    textinfo = "label+percent",
+    width  = 850,
+    height = 450
+  ) %>%
+    layout(
+      title = "Distribución de Hospitales por Tipo de Cuidado",
+      showlegend = TRUE,
+      legend = list(orientation = "h", y = -0.1)
+    )
+)
+```
+
+## Top 10 Condados por Revenue
+
+```{r top-counties, echo=FALSE}
+top_counties <- latest_data %>%
+  group_by(COUNTY) %>%
+  summarise(
+    Hospitales        = n(),
+    `Revenue Total`   = sum(NET_PT_REV, na.rm = TRUE),
+    `Precio Promedio` = mean(PRICE_PER_DAY_NET, na.rm = TRUE),
+    `Margen Operativo`= mean(MARGIN_OPERATING, na.rm = TRUE),
+    `Ocupación`       = mean(OCCUPANCY_RATE, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(`Revenue Total`)) %>%
+  head(10)
+
+htmltools::div(
+  class = "widget-wrapper",
+  datatable(
+    top_counties,
+    options  = list(pageLength = 10, dom = "t"),
+    rownames = FALSE
+  ) %>%
+    formatCurrency("Revenue Total", "$", digits = 0) %>%
+    formatCurrency("Precio Promedio", "$", digits = 2) %>%
+    formatPercentage(c("Margen Operativo", "Ocupación"), digits = 1)
+)
+```
+
+---
+
+# Análisis de Pricing
+
+## Price Positioning Index (PPI)
+
+```{r ppi-intro, echo=FALSE, results='asis'}
+cat("<p><strong>Definición:</strong> El Price Positioning Index (PPI) compara el precio promedio por día-paciente de cada hospital con un benchmark de hospitales similares. Un valor de 100 indica precio alineado con el promedio de mercado; valores superiores a 100 indican sobreprecio relativo y valores inferiores, precios por debajo del mercado.</p>")
+```
+
+### Distribución del PPI
+
+```{r ppi-distribution, echo=FALSE}
+kpi1       <- fread("output/tables/kpi1_price_positioning.csv")
+latest_ppi <- kpi1 %>% filter(YEAR == LATEST_YEAR, !is.na(PPI_OVERALL))
+
+htmltools::div(
+  class = "widget-wrapper",
+  plot_ly(
+    latest_ppi,
+    x      = ~PPI_OVERALL,
+    color  = ~PRICING_STRATEGY,
+    colors = viridis::plasma(5),
+    type   = "histogram",
+    nbinsx = 30,
+    width  = 850,
+    height = 450
+  ) %>%
+    layout(
+      title = "Distribución del Price Positioning Index",
+      xaxis = list(title = "PPI (100 = Promedio de Mercado)"),
+      yaxis = list(title = "Número de Hospitales"),
+      barmode   = "stack",
+      hovermode = "x unified"
+    )
+)
+```
+
+### Estrategias de Pricing
+
+```{r ppi-strategies, echo=FALSE}
+strategy_summary <- latest_ppi %>%
+  group_by(PRICING_STRATEGY) %>%
+  summarise(
+    `N Hospitales`    = n(),
+    `PPI Promedio`    = mean(PPI_OVERALL, na.rm = TRUE),
+    `Precio Promedio` = mean(PRICE_PER_DAY_NET, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(`PPI Promedio`))
+
+strategy_summary %>%
+  gt() %>%
+  tab_header(title = "Resumen por Estrategia de Pricing") %>%
+  fmt_number(columns = `PPI Promedio`, decimals = 1) %>%
+  fmt_currency(columns = `Precio Promedio`, currency = "USD")
+```
+
+## Precios por Segmento de Pagador
+
+```{r price-by-payor, echo=FALSE}
+p3 <- plot_price_by_segment(data_features %>% filter(YEAR == LATEST_YEAR))
+
+htmltools::div(
+  class = "widget-wrapper",
+  ggplotly(p3, tooltip = c("x", "y"), width = 850, height = 450)
+)
+```
+
+```{r payor-insight, echo=FALSE, results='asis'}
+price_diff <- mean(latest_data$PRICE_PRIVATE,  na.rm = TRUE) /
+              mean(latest_data$PRICE_MEDICAID, na.rm = TRUE) - 1
+
+cat(sprintf(
+  "<p><strong>Hallazgo:</strong> En promedio, los seguros privados pagan un %s más que Medicaid por día-paciente, lo que resalta el rol de los pagadores privados en la rentabilidad global.</p>",
+  formato_pct(price_diff)
+))
+```
+
+---
+
+# Revenue Leakage y Ciclo de Ingresos
+
+## Componentes de la Fuga de Ingresos
+
+```{r revenue-leakage, echo=FALSE}
+kpi2           <- fread("output/tables/kpi2_revenue_leakage.csv")
+latest_leakage <- kpi2 %>% filter(YEAR == LATEST_YEAR)
+avg_leakage    <- mean(latest_leakage$LEAKAGE_TOTAL, na.rm = TRUE)
+
+leakage_components <- latest_leakage %>%
+  summarise(
+    `Ajustes Contractuales` = mean(LEAKAGE_CONTRACTUAL, na.rm = TRUE),
+    `Deuda Incobrable`      = mean(LEAKAGE_BAD_DEBT,       na.rm = TRUE),
+    `Caridad`               = mean(LEAKAGE_CHARITY,        na.rm = TRUE),
+    `Otros`                 = mean(LEAKAGE_OTHER,          na.rm = TRUE)
+  ) %>%
+  pivot_longer(everything(), names_to = "Componente", values_to = "Porcentaje")
+
+htmltools::div(
+  class = "widget-wrapper",
+  plot_ly(
+    leakage_components,
+    x       = ~Porcentaje,
+    y       = ~reorder(Componente, Porcentaje),
+    type    = "bar",
+    orientation = "h",
+    marker  = list(color = viridis::rocket(4, direction = -1)),
+    text    = ~paste0(round(Porcentaje * 100, 1), "%"),
+    textposition = "outside",
+    width   = 850,
+    height  = 450
+  ) %>%
+    layout(
+      title = "Componentes de la Fuga de Ingresos (Promedio)",
+      xaxis = list(title = "% de Ingresos Brutos", tickformat = ".1%"),
+      yaxis = list(title = "")
+    )
+)
+```
+
+```{r leakage-efficiency, echo=FALSE, results='asis'}
+n_excellent <- sum(latest_leakage$COLLECTION_EFFICIENCY == "Excelente (<30%)", na.rm = TRUE)
+recovery    <- sum(latest_leakage$POTENTIAL_RECOVERY,     na.rm = TRUE)
+
+cat(sprintf(
+  "<p><strong>Eficiencia de Cobro:</strong> La fuga de ingresos promedio es de %s. %s hospitales presentan una eficiencia de cobro clasificada como \"Excelente\" (fuga &lt; 30%%). La oportunidad de recuperación estimada asciende a %s anuales.</p>",
+  formato_pct(avg_leakage),
+  formato_num(n_excellent),
+  formato_usd(recovery)
+))
+```
+
+---
+
+# Rentabilidad por Payor Mix
+
+## Composición Promedio del Payor Mix
+
+```{r payor-profitability, echo=FALSE}
+kpi3        <- fread("output/tables/kpi3_payor_profitability.csv")
+latest_payor <- kpi3 %>% filter(YEAR == LATEST_YEAR)
+
+payor_mix_avg <- latest_data %>%
+  summarise(
+    Medicare          = mean("PAYOR_MIX_MEDICARE", na.rm = TRUE),
+    Medicaid          = mean("PAYOR_MIX_MEDICAID", na.rm = TRUE),
+    `Seguros Privados`= mean("PAYOR_MIX_PRIVATE",  na.rm = TRUE),
+    Otros             = mean("PAYOR_MIX_OTHER",    na.rm = TRUE)
+  ) %>%
+  pivot_longer(everything(), names_to = "Segmento", values_to = "Porcentaje")
+
+htmltools::div(
+  class = "widget-wrapper",
+  plot_ly(
+    payor_mix_avg,
+    labels = ~Segmento,
+    values = ~Porcentaje,
+    type   = "pie",
+    hole   = 0.4,
+    marker = list(colors = c("#1f77b4", "#ff7f0e", "#2ca02c", "#9467bd")),
+    textposition = "inside",
+    textinfo = "label+percent",
+    width  = 850,
+    height = 450
+  ) %>%
+    layout(title = "Payor Mix Promedio del Sector")
+)
+```
+
+## Margen de Contribución por Segmento
+
+```{r margin-by-segment, echo=FALSE}
+margin_data <- latest_payor %>%
+  select(
+    MARGIN_PCT_MEDICARE,
+    MARGIN_PCT_MEDICAID,
+    MARGIN_PCT_PRIVATE,
+    MARGIN_PCT_OTHER
+  ) %>%
+  summarise(across(everything(), ~mean(., na.rm = TRUE))) %>%
+  pivot_longer(everything(), names_to = "Segmento", values_to = "Margen") %>%
+  mutate(
+    Segmento = str_remove(Segmento, "MARGIN_PCT_"),
+    Segmento = case_when(
+      Segmento == "MEDICARE" ~ "Medicare",
+      Segmento == "MEDICAID" ~ "Medicaid",
+      Segmento == "PRIVATE"  ~ "Seguros Privados",
+      Segmento == "OTHER"    ~ "Otros"
+    )
+  )
+
+htmltools::div(
+  class = "widget-wrapper",
+  plot_ly(
+    margin_data,
+    x       = ~Margen,
+    y       = ~reorder(Segmento, Margen),
+    type    = "bar",
+    orientation = "h",
+    marker  = list(color = ifelse(margin_data$Margen >= 0, "#2ca02c", "#d62728")),
+    text    = ~paste0(round(Margen * 100, 1), "%"),
+    textposition = "outside",
+    width   = 850,
+    height  = 450
+  ) %>%
+    layout(
+      title = "Margen de Contribución Promedio por Segmento",
+      xaxis = list(title = "Margen (%)", tickformat = ".1%", zeroline = TRUE),
+      yaxis = list(title = "")
+    )
+)
+```
+
+---
+
+# Capacidad, Precios y Poder de Mercado
+
+## Matriz Precio vs Ocupación
+
+```{r price-volume-matrix, echo=FALSE}
+p7 <- plot_price_volume_matrix(
+  data_features,
+  year_filter = LATEST_YEAR,
+  color_var   = "TYPE_CNTRL"
+)
+
+htmltools::div(
+  class = "widget-wrapper",
+  ggplotly(p7, tooltip = c("x", "y", "size", "colour"), width = 850, height = 450)
+)
+```
+
+## Pricing Power Index
+
+```{r pricing-power, echo=FALSE}
+kpi4            <- fread("output/tables/kpi4_capacity_pricing.csv")
+latest_capacity <- kpi4 %>% filter(YEAR == LATEST_YEAR)
+
+power_dist <- latest_capacity %>%
+  group_by(MARKET_POWER) %>%
+  summarise(
+    N                  = n(),
+    `Ocupación Promedio` = mean(OCCUPANCY_PCT,    na.rm = TRUE),
+    `Precio Promedio`    = mean(PRICE_PER_DAY_NET, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(N))
+
+power_dist %>%
+  gt() %>%
+  tab_header(title = "Distribución de Hospitales según Poder de Mercado") %>%
+  fmt_number(columns = `Ocupación Promedio`, decimals = 1) %>%
+  fmt_currency(columns = `Precio Promedio`, currency = "USD")
+```
+
+## Revenue per Available Bed
+
+```{r revpab-analysis, echo=FALSE}
+revpab_data <- latest_data %>%
+  filter(REVENUE_PER_BED > 0, REVENUE_PER_BED < 1e7) %>%
+  mutate(
+    SIZE_CATEGORY = factor(
+      SIZE_CATEGORY,
+      levels = c(
+        "Pequeño (<50 camas)",
+        "Mediano (50-149)",
+        "Grande (150-299)",
+        "Muy Grande (300+)"
+      )
+    )
+  )
+
+htmltools::div(
+  class = "widget-wrapper",
+  plot_ly(
+    revpab_data,
+    x      = ~SIZE_CATEGORY,
+    y      = ~REVENUE_PER_BED,
+    color  = ~SIZE_CATEGORY,
+    colors = viridis::mako(4),
+    type   = "box",
+    boxmean = "sd",
+    width  = 850,
+    height = 450
+  ) %>%
+    layout(
+      title = "Revenue per Available Bed por Tamaño de Hospital",
+      xaxis = list(title = ""),
+      yaxis = list(title = "Revenue por Cama Disponible (USD)", tickformat = "$,.0f"),
+      showlegend = FALSE
+    )
+)
+```
+
+---
+
+# Variación Geográfica
+
+## Precios por Condado
+
+```{r geographic-variance, echo=FALSE}
+kpi5       <- fread("output/tables/kpi5_geographic_variance.csv")
+latest_geo <- kpi5 %>% filter(YEAR == LATEST_YEAR)
+
+top_price_counties <- latest_geo %>%
+  group_by(COUNTY) %>%
+  summarise(
+    AVG_PRICE = mean(PRICE_PER_DAY_NET, na.rm = TRUE),
+    N         = n(),
+    .groups   = "drop"
+  ) %>%
+  filter(N >= 2) %>%
+  arrange(desc(AVG_PRICE)) %>%
+  head(15)
+
+htmltools::div(
+  class = "widget-wrapper",
+  plot_ly(
+    top_price_counties,
+    x       = ~AVG_PRICE,
+    y       = ~reorder(COUNTY, AVG_PRICE),
+    type    = "bar",
+    orientation = "h",
+    marker  = list(color = ~AVG_PRICE, colorscale = "Viridis", showscale = FALSE),
+    text    = ~paste0("$", round(AVG_PRICE, 0)),
+    textposition = "outside",
+    width   = 850,
+    height  = 450
+  ) %>%
+    layout(
+      title = "Top 15 Condados por Precio Promedio",
+      xaxis  = list(title = "Precio Promedio por Día-Paciente (USD)"),
+      yaxis  = list(title = ""),
+      margin = list(l = 120)
+    )
+)
+```
+
+## Índice de Precios Regional y Competencia
+
+```{r regional-index, echo=FALSE}
+regional_summary <- latest_geo %>%
+  group_by(MARKET_TYPE) %>%
+  summarise(
+    `N Hospitales`    = n(),
+    `Índice Promedio` = mean(REGIONAL_PRICE_INDEX, na.rm = TRUE),
+    `Precio Promedio` = mean(PRICE_PER_DAY_NET,      na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(`Índice Promedio`))
+
+regional_summary %>%
+  gt() %>%
+  tab_header(title = "Clasificación de Mercados Regionales por Nivel de Precio") %>%
+  fmt_number(columns = `Índice Promedio`, decimals = 1) %>%
+  fmt_currency(columns = `Precio Promedio`, currency = "USD")
+```
+
+```{r competition-map, echo=FALSE}
+competition_data <- latest_geo %>%
+  group_by(COUNTY, MARKET_COMPETITION) %>%
+  summarise(N = n(), .groups = "drop") %>%
+  group_by(MARKET_COMPETITION) %>%
+  summarise(N_COUNTIES = n(), .groups = "drop")
+
+htmltools::div(
+  class = "widget-wrapper",
+  plot_ly(
+    competition_data,
+    labels = ~MARKET_COMPETITION,
+    values = ~N_COUNTIES,
+    type   = "pie",
+    marker = list(colors = viridis::turbo(nrow(competition_data))),
+    textposition = "inside",
+    textinfo = "label+value",
+    width  = 850,
+    height = 450
+  ) %>%
+    layout(title = "Distribución de Condados por Nivel de Competencia de Mercado")
+)
+```
+
+---
+
+# Tendencias Temporales
+
+## Evolución de Precios, Costos y Volumen
+
+```{r price-evolution, echo=FALSE}
+yearly_data <- segmentation_results$yearly_trends
+
+htmltools::div(
+  class = "widget-wrapper",
+  plot_ly(yearly_data, width = 850, height = 450) %>%
+    add_trace(
+      x = ~YEAR, y = ~PRICE_INDEX,
+      name = "Precios",
+      type = "scatter", mode = "lines+markers",
+      line = list(color = "#1f77b4", width = 3)
+    ) %>%
+    add_trace(
+      x = ~YEAR, y = ~COST_INDEX,
+      name = "Costos",
+      type = "scatter", mode = "lines+markers",
+      line = list(color = "#d62728", width = 3)
+    ) %>%
+    add_trace(
+      x = ~YEAR, y = ~VOLUME_INDEX,
+      name = "Volumen",
+      type = "scatter", mode = "lines+markers",
+      line = list(color = "#2ca02c", width = 3)
+    ) %>%
+    layout(
+      title = "Evolución Histórica: Precios, Costos y Volumen (Índice 100 = Año Base)",
+      xaxis = list(title = "Año"),
+      yaxis = list(title = "Índice (Base 100)"),
+      hovermode = "x unified",
+      legend = list(orientation = "h", x = 0.5, xanchor = "center", y = -0.15)
+    )
+)
+```
+
+## Crecimiento Año sobre Año
+
+```{r yoy-growth, echo=FALSE}
+growth_data <- yearly_data %>%
+  filter(!is.na(PRICE_GROWTH_YOY)) %>%
+  select(
+    YEAR,
+    PRICE_GROWTH_YOY,
+    REVENUE_GROWTH_YOY,
+    VOLUME_GROWTH_YOY,
+    COST_GROWTH_YOY
+  ) %>%
+  pivot_longer(-YEAR, names_to = "Metrica", values_to = "Crecimiento") %>%
+  mutate(
+    Metrica = case_when(
+      Metrica == "PRICE_GROWTH_YOY"   ~ "Precios",
+      Metrica == "REVENUE_GROWTH_YOY" ~ "Revenue",
+      Metrica == "VOLUME_GROWTH_YOY"  ~ "Volumen",
+      Metrica == "COST_GROWTH_YOY"    ~ "Costos"
+    )
+  )
+
+htmltools::div(
+  class = "widget-wrapper",
+  plot_ly(
+    growth_data,
+    x      = ~YEAR,
+    y      = ~Crecimiento,
+    color  = ~Metrica,
+    colors = viridis::plasma(4),
+    type   = "bar",
+    barmode = "group",
+    width  = 850,
+    height = 450
+  ) %>%
+    layout(
+      title = "Tasa de Crecimiento Anual por Categoría",
+      xaxis = list(title = "Año"),
+      yaxis = list(title = "Crecimiento YoY", tickformat = ".1%"),
+      legend = list(orientation = "h", x = 0.5, xanchor = "center", y = -0.2)
+    )
+)
+```
+
+```{r temporal-conclusion, echo=FALSE, results='asis'}
+avg_price_growth  <- mean(yearly_data$PRICE_GROWTH_YOY,  na.rm = TRUE)
+avg_volume_growth <- mean(yearly_data$VOLUME_GROWTH_YOY, na.rm = TRUE)
+
+cat(sprintf(
+  "<p><strong>Conclusión Temporal:</strong> Los precios han crecido a una tasa promedio de %s anual, superando el crecimiento de volumen (%s), lo que sugiere un incremento progresivo del poder de pricing del sector.</p>",
+  formato_pct(avg_price_growth),
+  formato_pct(avg_volume_growth)
+))
+```
+
+---
+
+# Benchmarking de Hospitales
+
+## Tabla Comparativa de Indicadores Clave
+
+```{r benchmark-table, echo=FALSE}
+benchmark_data <- latest_data %>%
+  select(
+    FAC_NAME, COUNTY, TYPE_CARE, TYPE_CNTRL, SIZE_CATEGORY,
+    BED_STF, PRICE_PER_DAY_NET, MARGIN_OPERATING, OCCUPANCY_RATE,
+    REVENUE_PER_BED, PAYOR_MIX_PRIVATE
+  ) %>%
+  rename(
+    Hospital       = FAC_NAME,
+    Condado        = COUNTY,
+    `Tipo Cuidado` = TYPE_CARE,
+    `Tipo Control` = TYPE_CNTRL,
+    Tamaño         = SIZE_CATEGORY,
+    Camas          = BED_STF,
+    `Precio/Día`   = PRICE_PER_DAY_NET,
+    `Margen Op.`   = MARGIN_OPERATING,
+    `Ocupación`    = OCCUPANCY_RATE,
+    `Rev/Cama`     = REVENUE_PER_BED,
+    `% Privados`   = PAYOR_MIX_PRIVATE
+  )
+
+htmltools::div(
+  class = "widget-wrapper",
+  datatable(
+    benchmark_data,
+    filter     = "top",
+    extensions = c("Buttons", "Responsive"),
+    options    = list(
+      dom       = "Bfrtip",
+      buttons   = c("copy", "csv", "excel"),
+      pageLength= 25,
+      scrollX   = TRUE
+    ),
+    rownames = FALSE
+  ) %>%
+    formatRound("Camas", digits = 0) %>%
+    formatCurrency("Precio/Día", "$", digits = 2) %>%
+    formatPercentage(c("Margen Op.", "Ocupación", "% Privados"), digits = 1) %>%
+    formatCurrency("Rev/Cama", "$", digits = 0)
+)
+```
+
+---
+
+# Resumen Ejecutivo Final
+
+## Síntesis de Insights
+
+```{r executive-summary, echo=FALSE, results='asis'}
+avg_ppi        <- mean(latest_ppi$PPI_OVERALL, na.rm = TRUE)
+high_performers <- sum(latest_data$MARGIN_OPERATING > 0.10, na.rm = TRUE)
+low_occupancy   <- sum(latest_data$OCCUPANCY_RATE < 0.60, na.rm = TRUE)
+avg_private_mix <- mean(latest_data$PAYOR_MIX_PRIVATE, na.rm = TRUE) * 100
+private_margin  <- mean(
+  margin_data$Margen[margin_data$Segmento == "Seguros Privados"],
+  na.rm = TRUE
+) * 100
+
+insights_html <- sprintf(
+  "<ol>
+    <li><strong>Price Positioning:</strong> El índice promedio de posicionamiento de precios es %.1f, lo que indica que el mercado opera ligeramente %s del benchmark teórico.</li>
+    <li><strong>Rentabilidad:</strong> %s hospitales (%.1f%%) presentan márgenes operativos superiores al 10%%, considerados de alto desempeño.</li>
+    <li><strong>Utilización de Capacidad:</strong> %s hospitales (%.1f%%) tienen ocupación inferior al 60%%, concentrando oportunidades de optimización de volumen o de revisión de precios.</li>
+    <li><strong>Payor Mix:</strong> Los seguros privados representan en promedio %.1f%% del mix, con márgenes cercanos a %.1f%%, consolidándose como el segmento más rentable.</li>
+    <li><strong>Revenue Leakage:</strong> La fuga promedio de ingresos se sitúa alrededor de %.1f%%, con oportunidades de recuperación estimadas en %s anuales.</li>
+  </ol>",
+  avg_ppi,
+  ifelse(avg_ppi > 100, "por encima", "por debajo"),
+  formato_num(high_performers),
+  (high_performers / nrow(latest_data)) * 100,
+  formato_num(low_occupancy),
+  (low_occupancy / nrow(latest_data)) * 100,
+  avg_private_mix,
+  private_margin,
+  avg_leakage * 100,
+  formato_usd(recovery)
+)
+
+cat(insights_html)
+```
+
+## Recomendaciones Estratégicas
+
+1. **Segmentación de Precios por Pagador:** Alinear tarifas con el valor y la capacidad de pago de cada segmento, maximizando el aporte de pagadores privados sin comprometer el acceso.
+2. **Optimización del Revenue Cycle:** Priorizar intervenciones sobre ajustes contractuales y deuda incobrable, donde se concentra la mayor parte de la fuga de ingresos.
+3. **Gestión Activa de Capacidad:** En hospitales con alta ocupación, evaluar incrementos graduales de precio; en aquellos con baja ocupación, explorar estrategias de captación de volumen o reconfiguración de servicios.
+4. **Benchmarking Continuo:** Actualizar periódicamente el PPI y los KPIs clave para monitorear la posición relativa de cada hospital frente a su grupo comparable.
+5. **Estrategia Geográfica Diferenciada:** Ajustar precios y cartera de servicios según la intensidad competitiva y el poder de mercado en cada condado o región.
+
+---
+
+# Nota Metodológica
+
+```{r methodology, echo=FALSE, results='asis'}
+min_year <- min(data_features$YEAR, na.rm = TRUE)
+max_year <- max(data_features$YEAR, na.rm = TRUE)
+
+methodology_html <- sprintf(
+  "<p>Este análisis se basa en datos públicos reportados por hospitales de California al Hospital Annual Financial Data (HCAI), complementados con transformaciones y derivaciones internas. Las principales métricas se calculan como:</p>
+  <ul>
+    <li><strong>Precio por día-paciente:</strong> Ingresos netos / Total de días-paciente.</li>
+    <li><strong>Revenue Leakage:</strong> 1 − (Ingresos netos / Ingresos brutos).</li>
+    <li><strong>Margen Operativo:</strong> (Ingresos netos − Gastos operativos) / Ingresos netos.</li>
+    <li><strong>Tasa de Ocupación:</strong> Días-paciente totales / (Camas disponibles × días del periodo).</li>
+    <li><strong>Price Positioning Index:</strong> (Precio hospital / Precio benchmark) × 100.</li>
+  </ul>
+  <p><em>Periodo analizado: %s–%s | Última actualización: %s</em></p>",
+  min_year,
+  max_year,
+  format(Sys.Date(), "%d/%m/%Y")
+)
+
+cat(methodology_html)
+```
+
+---
+
+# Información de Sesión
+
+```{r session-info}
+sessionInfo()
+```
+
+---
+
+# Referencias
+
+1. Hospital Annual Financial Data (HCAI), California.
+2. Literatura de referencia en fijación de precios hospitalarios y gestión de payor mix.
+3. Documentación interna del proyecto de inteligencia de precios y rentabilidad.
+
+---
+
+```{r footer, echo=FALSE, results='asis'}
+cat('
+<div style="text-align: center; padding: 30px; background-color: #f8f9fa; margin-top: 40px; border-radius: 10px;">
+  <h3 style="color: #667eea;">Análisis Financiero de Hospitales de California</h3>
+  <p style="color: #666;">Desarrollado por <strong>montesdeoca-md</strong> | Analista de Precios</p>
+  <p style="color: #999; font-size: 0.9em;">Proyecto de portafolio profesional | GitHub Pages</p>
+  <p style="margin-top: 20px;">
+    <a href="https://github.com/montesdeoca-md" style="color: #667eea; text-decoration: none; margin: 0 10px;">GitHub</a> |
+    <a href="mailto:tu-email@ejemplo.com" style="color: #667eea; text-decoration: none; margin: 0 10px;">Contacto</a>
+  </p>
+</div>
+')
+```
