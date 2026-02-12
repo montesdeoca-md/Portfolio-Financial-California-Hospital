@@ -4,3 +4,5 @@
 .Ruserdata
 .DS_Store
 *.Rproj
+data/data.csv
+output/data_clean.csv
